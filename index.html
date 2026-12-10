@@ -1,0 +1,1154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="theme-color"
+    content="#090b0d"
+  >
+
+  <meta
+    name="description"
+    content="Community Modernization Grid — +1HP Humanitarian Project. A modular research and oversight architecture."
+  >
+
+  <title>
+    Community Modernization Grid | +1HP
+  </title>
+
+  <link
+    rel="stylesheet"
+    href="./assets/css/crio.css"
+  >
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      --cmg-obsidian: #090b0d;
+      --cmg-substrate: #101417;
+      --cmg-ivory: #e7e3d8;
+      --cmg-gold: #a88a4c;
+      --cmg-red: #b94a43;
+      --cmg-green: #7fa58a;
+      --cmg-cyan: #63bfc2;
+      --cmg-teal: #398f91;
+      --cmg-blue: #557ea6;
+      --cmg-grey: #929b9b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--cmg-obsidian);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(
+          ellipse at 50% 35%,
+          #172024 0%,
+          var(--cmg-substrate) 42%,
+          var(--cmg-obsidian) 100%
+        );
+      color: var(--cmg-ivory);
+      font-family:
+        Inter,
+        "Segoe UI",
+        Arial,
+        sans-serif;
+      line-height: 1.5;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    a {
+      color: var(--cmg-cyan);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--cmg-ivory);
+    }
+
+    .cmg-page {
+      width: min(1500px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .cmg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 18px 4px 22px;
+      border-bottom: 1px solid #30383a;
+    }
+
+    .cmg-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .cmg-brand-mark {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 1px solid var(--cmg-green);
+      border-radius: 12px;
+      color: var(--cmg-green);
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    .cmg-brand-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .cmg-brand-subtitle {
+      margin: 3px 0 0;
+      color: var(--cmg-grey);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+    }
+
+    .cmg-header-meta {
+      color: var(--cmg-grey);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .cmg-layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 28px;
+      padding-top: 28px;
+    }
+
+    .cmg-sidebar {
+      align-self: start;
+      padding: 20px 14px;
+      border: 1px solid #293234;
+      border-radius: 12px;
+      background: rgb(16 20 23 / 78%);
+    }
+
+    .cmg-sidebar-heading {
+      margin: 0 0 14px;
+      color: var(--cmg-grey);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .cmg-navigation {
+      display: grid;
+      gap: 5px;
+    }
+
+    .cmg-navigation a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      padding: 9px 10px;
+      border-radius: 6px;
+      color: var(--cmg-ivory);
+      font-size: 13px;
+      transition:
+        background 180ms ease,
+        color 180ms ease;
+    }
+
+    .cmg-navigation a:hover {
+      background: #1a2427;
+      color: var(--cmg-cyan);
+    }
+
+    .cmg-navigation-indicator {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 7px;
+      border-radius: 50%;
+      background: var(--cmg-green);
+      box-shadow: 0 0 9px rgb(127 165 138 / 45%);
+    }
+
+    .cmg-sidebar-divider {
+      height: 1px;
+      margin: 20px 0;
+      background: #30383a;
+    }
+
+    .cmg-profile {
+      color: var(--cmg-grey);
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    .cmg-profile strong {
+      display: block;
+      color: var(--cmg-ivory);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cmg-main {
+      min-width: 0;
+    }
+
+    .cmg-introduction {
+      padding: 10px 4px 24px;
+    }
+
+    .cmg-eyebrow {
+      margin: 0 0 10px;
+      color: var(--cmg-gold);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .cmg-title {
+      margin: 0;
+      font-size: clamp(27px, 4vw, 43px);
+      font-weight: 550;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+    }
+
+    .cmg-description {
+      max-width: 720px;
+      margin: 14px 0 0;
+      color: #aab2b1;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .cmg-system-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 19px;
+    }
+
+    .cmg-meta-item {
+      padding: 5px 9px;
+      border: 1px solid #354043;
+      border-radius: 4px;
+      color: var(--cmg-grey);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .cmg-section {
+      margin-top: 24px;
+      overflow: hidden;
+      border: 1px solid #303a3c;
+      border-radius: 12px;
+      background: rgb(9 11 13 / 72%);
+    }
+
+    .cmg-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 17px 20px;
+      border-bottom: 1px solid #303a3c;
+    }
+
+    .cmg-section-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .cmg-section-caption {
+      color: var(--cmg-grey);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+
+    .cmg-crio-shell {
+      padding: 14px;
+    }
+
+    .cmg-crio-renderer-container {
+      width: 100%;
+      min-height: 420px;
+      overflow: hidden;
+      border: 1px solid #293234;
+      border-radius: 8px;
+      background: var(--cmg-obsidian);
+    }
+
+    .cmg-control-surface {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      padding: 16px 2px 4px;
+    }
+
+    .cmg-control-group-label {
+      margin-right: 5px;
+      color: var(--cmg-grey);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .cmg-control-button {
+      min-height: 38px;
+      padding: 8px 13px;
+      border: 1px solid #465052;
+      border-radius: 5px;
+      background: #12191c;
+      color: var(--cmg-ivory);
+      cursor: pointer;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      transition:
+        border-color 160ms ease,
+        background 160ms ease;
+    }
+
+    .cmg-control-button:hover {
+      border-color: var(--cmg-gold);
+      background: #202729;
+    }
+
+    .cmg-control-button[data-action="activate"] {
+      border-color: #557e68;
+    }
+
+    .cmg-control-button[data-action="stop"] {
+      border-color: #79443f;
+    }
+
+    .cmg-visual-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-left: auto;
+      color: var(--cmg-grey);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .cmg-visual-status::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cmg-grey);
+      content: "";
+    }
+
+    .cmg-visual-status[data-state="active"]::before,
+    .cmg-visual-status[data-state="propagating"]::before {
+      background: var(--cmg-green);
+      box-shadow: 0 0 9px var(--cmg-green);
+    }
+
+    .cmg-visual-status[data-state="disturbed"]::before {
+      background: var(--cmg-red);
+      box-shadow: 0 0 9px var(--cmg-red);
+    }
+
+    .cmg-visual-status[data-state="idle"]::before {
+      background: var(--cmg-grey);
+    }
+
+    .cmg-terminal-description {
+      padding: 12px 2px 2px;
+      color: var(--cmg-grey);
+      font-size: 11px;
+    }
+
+    .cmg-diagnostic-panel {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .cmg-diagnostic-field {
+      min-width: 0;
+      padding: 13px;
+      border: 1px solid #303a3c;
+      border-radius: 6px;
+      background: #101719;
+    }
+
+    .cmg-diagnostic-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--cmg-grey);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .cmg-diagnostic-value {
+      display: block;
+      overflow-wrap: anywhere;
+      color: var(--cmg-ivory);
+      font-size: 12px;
+    }
+
+    .cmg-diagnostic-value[data-status="qualified"] {
+      color: var(--cmg-green);
+    }
+
+    .cmg-diagnostic-value[data-status="degraded"] {
+      color: var(--cmg-gold);
+    }
+
+    .cmg-diagnostic-value[data-status="failed"] {
+      color: var(--cmg-red);
+    }
+
+    .cmg-diagnostic-value[data-status="not-evaluated"] {
+      color: var(--cmg-grey);
+    }
+
+    .cmg-diagnostic-summary {
+      grid-column: 1 / -1;
+      padding: 14px;
+      border-top: 1px solid #303a3c;
+      color: #b5bfbd;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .cmg-epistemic-note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-left: 2px solid var(--cmg-gold);
+      background: rgb(168 138 76 / 7%);
+      color: #aab2b1;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    .cmg-epistemic-note strong {
+      color: var(--cmg-ivory);
+      font-weight: 600;
+    }
+
+    .cmg-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 34px;
+      padding: 20px 4px;
+      border-top: 1px solid #30383a;
+      color: var(--cmg-grey);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+
+    .cmg-footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .cmg-startup-message {
+      margin: 10px 0;
+      color: var(--cmg-grey);
+      font-size: 11px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .cmg-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .cmg-sidebar {
+        padding: 12px;
+      }
+
+      .cmg-navigation {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .cmg-sidebar-heading,
+      .cmg-sidebar-divider,
+      .cmg-profile {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .cmg-page {
+        padding: 12px;
+      }
+
+      .cmg-header {
+        align-items: flex-start;
+      }
+
+      .cmg-header-meta {
+        max-width: 110px;
+        font-size: 9px;
+      }
+
+      .cmg-navigation {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .cmg-crio-shell {
+        padding: 8px;
+      }
+
+      .cmg-crio-renderer-container {
+        min-height: 300px;
+      }
+
+      .cmg-diagnostic-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .cmg-diagnostic-summary {
+        grid-column: auto;
+      }
+
+      .cmg-visual-status {
+        width: 100%;
+        margin: 8px 0 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+        color: black;
+      }
+
+      .cmg-sidebar,
+      .cmg-control-surface {
+        display: none;
+      }
+
+      .cmg-layout {
+        display: block;
+      }
+
+      .cmg-section {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="cmg-page">
+
+    <header class="cmg-header">
+      <div class="cmg-brand">
+        <div
+          class="cmg-brand-mark"
+          aria-hidden="true"
+        >
+          +1
+        </div>
+
+        <div>
+          <p class="cmg-brand-name">
+            +1HP Humanitarian Project
+          </p>
+
+          <p class="cmg-brand-subtitle">
+            GROUNDZERO / COMMUNITY MODERNIZATION
+          </p>
+        </div>
+      </div>
+
+      <div class="cmg-header-meta">
+        P0 / CMG
+        <br>
+        Modular Implementation
+      </div>
+    </header>
+
+    <div class="cmg-layout">
+
+      <aside class="cmg-sidebar">
+        <p class="cmg-sidebar-heading">
+          Navigation
+        </p>
+
+        <nav
+          class="cmg-navigation"
+          aria-label="Primary navigation"
+        >
+          <a href="#mission">
+            <span class="cmg-navigation-indicator"></span>
+            I — Mission
+          </a>
+
+          <a href="#initiatives">
+            <span class="cmg-navigation-indicator"></span>
+            II — Initiatives
+          </a>
+
+          <a href="#efforts">
+            <span class="cmg-navigation-indicator"></span>
+            III — Efforts
+          </a>
+
+          <a href="#operational">
+            <span class="cmg-navigation-indicator"></span>
+            IV — Operational
+          </a>
+
+          <a href="#involvement">
+            <span class="cmg-navigation-indicator"></span>
+            Get Involved
+          </a>
+
+          <a href="#documentation">
+            <span class="cmg-navigation-indicator"></span>
+            Documentation
+          </a>
+        </nav>
+
+        <div class="cmg-sidebar-divider"></div>
+
+        <div class="cmg-profile">
+          Project profile
+
+          <strong>
+            +1HP
+          </strong>
+
+          Community Modernization Grid
+        </div>
+      </aside>
+
+      <main class="cmg-main">
+
+        <section
+          class="cmg-introduction"
+          id="mission"
+        >
+          <p class="cmg-eyebrow">
+            Evidence · Ethics · Epistemics
+          </p>
+
+          <h1 class="cmg-title">
+            Community<br>
+            Modernization Grid
+          </h1>
+
+          <p class="cmg-description">
+            A modular architecture for structural correspondence,
+            continuous oversight, provenance, diagnostic
+            interpretation, and operational continuity.
+          </p>
+
+          <div class="cmg-system-meta">
+            <span class="cmg-meta-item">
+              GROUNDZERO
+            </span>
+
+            <span class="cmg-meta-item">
+              CRIO
+            </span>
+
+            <span class="cmg-meta-item">
+              STRATIFORM FOUNDATION
+            </span>
+
+            <span class="cmg-meta-item">
+              VERSION 0.5.0
+            </span>
+          </div>
+        </section>
+
+        <section
+          class="cmg-section"
+          id="operational"
+          aria-labelledby="crio-heading"
+        >
+          <div class="cmg-section-header">
+            <h2
+              class="cmg-section-title"
+              id="crio-heading"
+            >
+              Continuous Radiant Integrity Oversight
+            </h2>
+
+            <span class="cmg-section-caption">
+              CRIO / GEOMETRY ENGINE
+            </span>
+          </div>
+
+          <div class="cmg-crio-shell">
+
+            <div
+              class="cmg-crio-renderer-container"
+              data-cmg-crio
+              aria-label="CRIO geometric visualization"
+            ></div>
+
+            <div class="cmg-control-surface">
+              <span class="cmg-control-group-label">
+                Terminals
+              </span>
+
+              <button
+                class="cmg-control-button"
+                type="button"
+                data-cmg-action="activate-terminal"
+                data-action="activate"
+                data-terminal="A"
+              >
+                A
+              </button>
+
+              <button
+                class="cmg-control-button"
+                type="button"
+                data-cmg-action="activate-terminal"
+                data-action="activate"
+                data-terminal="E"
+              >
+                E
+              </button>
+
+              <button
+                class="cmg-control-button"
+                type="button"
+                data-cmg-action="activate-terminal"
+                data-action="activate"
+                data-terminal="I"
+              >
+                I
+              </button>
+
+              <button
+                class="cmg-control-button"
+                type="button"
+                data-cmg-action="activate-terminal"
+                data-action="activate"
+                data-terminal="O"
+              >
+                O
+              </button>
+
+              <button
+                class="cmg-control-button"
+                type="button"
+                data-cmg-action="activate-terminal"
+                data-action="activate"
+                data-terminal="U"
+              >
+                U
+              </button>
+
+              <span class="cmg-control-group-label">
+                Propagation
+              </span>
+
+              <button
+                class="cmg-control-button"
+                type="button"
+                data-cmg-action="start-propagation"
+              >
+                Start
+              </button>
+
+              <button
+                class="cmg-control-button"
+                type="button"
+                data-cmg-action="stop-propagation"
+                data-action="stop"
+              >
+                Stop
+              </button>
+
+              <span
+                class="cmg-visual-status"
+                data-state="idle"
+                aria-live="polite"
+              >
+                Awaiting initialization
+              </span>
+            </div>
+
+            <p class="cmg-terminal-description">
+              Terminal utilization initiates the registered
+              sequence. Propagation is manually controlled;
+              visual activity is not diagnostic evidence.
+            </p>
+
+            <p
+              class="cmg-startup-message"
+              id="cmg-startup-message"
+              role="status"
+              aria-live="polite"
+            >
+              Application initialization has not yet completed.
+            </p>
+
+          </div>
+        </section>
+
+        <section
+          class="cmg-section"
+          id="initiatives"
+          aria-labelledby="diagnostic-heading"
+        >
+          <div class="cmg-section-header">
+            <h2
+              class="cmg-section-title"
+              id="diagnostic-heading"
+            >
+              Diagnostic Oversight
+            </h2>
+
+            <span class="cmg-section-caption">
+              EXPLICIT EVALUATION
+            </span>
+          </div>
+
+          <div
+            class="cmg-diagnostic-panel"
+            data-cmg-diagnostic-panel
+          >
+            <div class="cmg-diagnostic-field">
+              <span class="cmg-diagnostic-label">
+                Evaluation Status
+              </span>
+
+              <span
+                class="cmg-diagnostic-value"
+                data-cmg-diagnostic-status
+                data-status="not-evaluated"
+              >
+                not-evaluated
+              </span>
+            </div>
+
+            <div class="cmg-diagnostic-field">
+              <span class="cmg-diagnostic-label">
+                Evaluation Timestamp
+              </span>
+
+              <span
+                class="cmg-diagnostic-value"
+                data-cmg-diagnostic-timestamp
+              >
+                Not evaluated
+              </span>
+            </div>
+
+            <div class="cmg-diagnostic-field">
+              <span class="cmg-diagnostic-label">
+                Evidence Classification
+              </span>
+
+              <span class="cmg-diagnostic-value">
+                Not established
+              </span>
+            </div>
+
+            <div class="cmg-diagnostic-summary">
+              <span
+                data-cmg-diagnostic-summary
+              >
+                No diagnostic evaluation has been completed.
+              </span>
+            </div>
+          </div>
+
+          <div
+            class="cmg-control-surface"
+            style="padding: 0 18px 18px;"
+          >
+            <button
+              class="cmg-control-button"
+              type="button"
+              data-cmg-action="run-diagnostics"
+            >
+              Run Diagnostic Evaluation
+            </button>
+          </div>
+        </section>
+
+        <div class="cmg-epistemic-note">
+          <strong>Epistemic separation:</strong>
+          visual activity, structural validation, diagnostic
+          interpretation, source evidence, and verified
+          conclusions remain distinct classifications.
+          An operational display does not independently establish
+          factual truth, source authenticity, or compliance.
+        </div>
+
+        <section
+          class="cmg-section"
+          id="efforts"
+        >
+          <div class="cmg-section-header">
+            <h2 class="cmg-section-title">
+              System Architecture
+            </h2>
+
+            <span class="cmg-section-caption">
+              MODULAR ENGINE REGISTRY
+            </span>
+          </div>
+
+          <div class="cmg-diagnostic-panel">
+            <div class="cmg-diagnostic-field">
+              <span class="cmg-diagnostic-label">
+                Geometry
+              </span>
+
+              <span class="cmg-diagnostic-value">
+                Topology and spatial validation
+              </span>
+            </div>
+
+            <div class="cmg-diagnostic-field">
+              <span class="cmg-diagnostic-label">
+                State
+              </span>
+
+              <span class="cmg-diagnostic-value">
+                Atomic documents and event continuity
+              </span>
+            </div>
+
+            <div class="cmg-diagnostic-field">
+              <span class="cmg-diagnostic-label">
+                Integrity
+              </span>
+
+              <span class="cmg-diagnostic-value">
+                Domain correspondence and evaluation
+              </span>
+            </div>
+
+            <div class="cmg-diagnostic-field">
+              <span class="cmg-diagnostic-label">
+                Provenance
+              </span>
+
+              <span class="cmg-diagnostic-value">
+                Origin, lineage, and custody
+              </span>
+            </div>
+
+            <div class="cmg-diagnostic-field">
+              <span class="cmg-diagnostic-label">
+                Ledger
+              </span>
+
+              <span class="cmg-diagnostic-value">
+                Event records and chronology
+              </span>
+            </div>
+
+            <div class="cmg-diagnostic-field">
+              <span class="cmg-diagnostic-label">
+                Recovery
+              </span>
+
+              <span class="cmg-diagnostic-value">
+                Archive, restoration, and remediation
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="cmg-section"
+          id="documentation"
+        >
+          <div class="cmg-section-header">
+            <h2 class="cmg-section-title">
+              Documentation
+            </h2>
+
+            <span class="cmg-section-caption">
+              PROJECT RESOURCES
+            </span>
+          </div>
+
+          <div class="cmg-diagnostic-panel">
+            <div class="cmg-diagnostic-field">
+              <span class="cmg-diagnostic-label">
+                Source Repository
+              </span>
+
+              <a
+                href="https://github.com/Project-1HP/P0"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Project-1HP / P0
+              </a>
+            </div>
+
+            <div class="cmg-diagnostic-field">
+              <span class="cmg-diagnostic-label">
+                Documentation
+              </span>
+
+              <a
+                href="https://github.com/Project-1HP/Documentation"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Project Documentation
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="involvement"
+          class="cmg-epistemic-note"
+        >
+          <strong>Participation:</strong>
+          Community modernization requires observable
+          processes, traceable records, and explicit
+          distinctions between operational activity and
+          independently verified outcomes.
+        </section>
+
+      </main>
+    </div>
+
+    <footer class="cmg-footer">
+      <span>
+        +1HP HUMANITARIAN PROJECT
+      </span>
+
+      <div class="cmg-footer-links">
+        <span>GROUNDZERO</span>
+        <span>CMG</span>
+        <span>CRIO</span>
+        <span>3E</span>
+      </div>
+
+      <span>
+        Evidence · Ethics · Epistemics
+      </span>
+    </footer>
+
+  </div>
+
+  <noscript>
+    <p>
+      CMG requires JavaScript modules to initialize
+      its operational and geometric components.
+    </p>
+  </noscript>
+
+  <script type="module">
+    import {
+      startCMGWhenReady
+    } from "./assets/js/main.js";
+
+    const startupMessage =
+      document.getElementById("cmg-startup-message");
+
+    const visualStatus =
+      document.querySelector(".cmg-visual-status");
+
+    try {
+      const result = await startCMGWhenReady();
+
+      if (result && result.valid) {
+        startupMessage.textContent =
+          "CMG initialization completed.";
+
+        visualStatus.textContent =
+          "Initialized";
+
+        visualStatus.dataset.state =
+          "active";
+      } else {
+        const message =
+          result?.message ||
+          "CMG initialization did not complete.";
+
+        startupMessage.textContent =
+          message;
+
+        visualStatus.textContent =
+          "Initialization incomplete";
+
+        visualStatus.dataset.state =
+          "idle";
+      }
+    } catch (error) {
+      startupMessage.textContent =
+        "Initialization blocked: " +
+        (error?.message || String(error));
+
+      visualStatus.textContent =
+        "Initialization blocked";
+
+      visualStatus.dataset.state =
+        "disturbed";
+
+      console.error(
+        "[CMG] Initialization failure:",
+        error
+      );
+    }
+  </script>
+
+</body>
+</html>
