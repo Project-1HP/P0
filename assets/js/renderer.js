@@ -3,46 +3,30 @@
  * COMMUNITY MODERNIZATION GRID
  * CRIO — Continuous Radiant Integrity Oversight
  *
- * SVG Geometry Renderer
- * Version: 0.5.0
+ * SVG Renderer
+ * Version: 0.6.0
  *
- * Responsibilities:
- * - Obsidian honeycomb substrate
- * - Physical geometric transitions
- * - Terminal illumination
- * - Red-fork disturbance geometry
- * - Nexus ripple rendering
- * - Honeycomb echo propagation
- * - Dynamic control-dock assembly
- * - Oversight surface
- * - Perimeter envelope
- * - Accessible visual representation
- *
- * Visual activity is never diagnostic evidence.
+ * Visual activity is not diagnostic evidence.
  */
 
 import {
   NODE_LAYOUT,
   EDGES,
+  TERMINAL_MAP,
   hexagonPoints,
   createShieldPolygon
 } from "./geometry.js";
 
 import {
-  TEMPORAL_COLORS,
-  CRIO_VISUAL_STATES
+  TEMPORAL_COLORS
 } from "./crio.js";
 
-export const RENDERER_VERSION = "0.5.0";
+export const RENDERER_VERSION = "0.6.0";
 
 export const RENDERER_ID =
   "CMG-CRIO-SVG-RENDERER-001";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-
-/**
- * 00 — RENDERER CONFIGURATION
- */
 
 export const RENDERER_CONFIG = Object.freeze({
   viewBox: {
@@ -50,26 +34,16 @@ export const RENDERER_CONFIG = Object.freeze({
     height: 800
   },
 
-  scale: 105,
-
   center: {
     x: 500,
     y: 400
   },
 
+  scale: 105,
+
   geometry: {
     cellRadius: 0.5,
-    shieldPadding: 0.85,
-    edgeWidth: 2,
-    cellWidth: 1.8
-  },
-
-  animation: {
-    enabled: true,
-    duration: 420,
-    rippleDuration: 900,
-    dockDuration: 600,
-    reducedMotionRespect: true
+    shieldPadding: 0.85
   },
 
   palette: {
@@ -87,26 +61,21 @@ export const RENDERER_CONFIG = Object.freeze({
 });
 
 /**
- * 01 — RENDERER REGISTRY
+ * 01 — RENDERER STATE
  */
 
 const rendererState = {
   mounted: false,
-  initialized: false,
   container: null,
   svg: null,
   groups: {},
+  crio: null,
   unsubscribe: null,
-  activeTerminal: null,
-  activeNodes: new Set(),
-  disturbances: new Map(),
-  ripples: new Map(),
-  dockNodes: [],
   lastSnapshot: null
 };
 
 /**
- * 02 — SVG ELEMENT FACTORY
+ * 02 — SVG UTILITIES
  */
 
 function createSVGElement(name, attributes = {}) {
@@ -126,121 +95,83 @@ function createSVGElement(name, attributes = {}) {
 
 function appendSVG(parent, name, attributes = {}) {
   const element = createSVGElement(name, attributes);
-
   parent.appendChild(element);
-
   return element;
 }
 
-/**
- * 03 — COORDINATE TRANSFORMATION
- */
+function clearElement(element) {
+  element.replaceChildren();
+}
 
-export function toScreenCoordinates(point) {
-  const { width, height } = RENDERER_CONFIG.viewBox;
-
-  const scale = RENDERER_CONFIG.scale;
-
+function toScreenCoordinates(point) {
   return {
-    x: RENDERER_CONFIG.center.x + point.x * scale,
+    x:
+      RENDERER_CONFIG.center.x +
+      point.x * RENDERER_CONFIG.scale,
 
-    y: RENDERER_CONFIG.center.y - point.y * scale
+    y:
+      RENDERER_CONFIG.center.y -
+      point.y * RENDERER_CONFIG.scale
   };
 }
 
-function polygonString(points) {
-  return points
-    .map(point => {
-      const screen = toScreenCoordinates(point);
+export { toScreenCoordinates };
 
-      return `${screen.x},${screen.y}`;
-    })
-    .join(" ");
+function polygonString(points) {
+  return points.map(point => {
+    const screen = toScreenCoordinates(point);
+    return `${screen.x},${screen.y}`;
+  }).join(" ");
 }
 
-/**
- * 04 — COLOR RESOLUTION
- */
-
-function resolveColor(name) {
-  return (
-    TEMPORAL_COLORS[name]?.hex ||
-    RENDERER_CONFIG.palette.grey
+function nodeMap() {
+  return new Map(
+    NODE_LAYOUT.map(node => [node.id, node])
   );
 }
 
 /**
- * 05 — SVG DEFINITION REGISTRY
+ * 03 — SVG DEFINITIONS
  */
 
 function createDefinitions(svg) {
   const defs = appendSVG(svg, "defs");
 
-  const goldGradient = appendSVG(
-    defs,
-    "radialGradient",
+  const gradients = [
     {
-      id: "cmg-gold-gradient"
-    }
-  );
-
-  appendSVG(goldGradient, "stop", {
-    offset: "0%",
-    "stop-color": "#E5CA83",
-    "stop-opacity": 0.95
-  });
-
-  appendSVG(goldGradient, "stop", {
-    offset: "55%",
-    "stop-color": "#A88A4C",
-    "stop-opacity": 0.55
-  });
-
-  appendSVG(goldGradient, "stop", {
-    offset: "100%",
-    "stop-color": "#A88A4C",
-    "stop-opacity": 0
-  });
-
-  const redGradient = appendSVG(
-    defs,
-    "radialGradient",
+      id: "cmg-gold-gradient",
+      center: "#E5CA83",
+      edge: "#A88A4C"
+    },
     {
-      id: "cmg-red-gradient"
-    }
-  );
-
-  appendSVG(redGradient, "stop", {
-    offset: "0%",
-    "stop-color": "#E37B6F",
-    "stop-opacity": 0.9
-  });
-
-  appendSVG(redGradient, "stop", {
-    offset: "100%",
-    "stop-color": "#B94A43",
-    "stop-opacity": 0
-  });
-
-  const cyanGradient = appendSVG(
-    defs,
-    "radialGradient",
+      id: "cmg-red-gradient",
+      center: "#E37B6F",
+      edge: "#B94A43"
+    },
     {
-      id: "cmg-cyan-gradient"
+      id: "cmg-cyan-gradient",
+      center: "#9AE2DC",
+      edge: "#63BFC2"
     }
-  );
+  ];
 
-  appendSVG(cyanGradient, "stop", {
-    offset: "0%",
-    "stop-color": "#9AE2DC",
-    "stop-opacity": 0.7
-  });
+  for (const gradient of gradients) {
+    const radial = appendSVG(defs, "radialGradient", {
+      id: gradient.id
+    });
 
-  appendSVG(cyanGradient, "stop", {
-    offset: "100%",
-    "stop-color": "#63BFC2",
-    "stop-opacity": 0
-  });
+    appendSVG(radial, "stop", {
+      offset: "0%",
+      "stop-color": gradient.center,
+      "stop-opacity": 0.9
+    });
+
+    appendSVG(radial, "stop", {
+      offset: "100%",
+      "stop-color": gradient.edge,
+      "stop-opacity": 0
+    });
+  }
 
   const filter = appendSVG(defs, "filter", {
     id: "cmg-soft-glow",
@@ -251,7 +182,7 @@ function createDefinitions(svg) {
   });
 
   appendSVG(filter, "feGaussianBlur", {
-    stdDeviation: "5",
+    stdDeviation: 5,
     result: "blur"
   });
 
@@ -264,22 +195,10 @@ function createDefinitions(svg) {
   appendSVG(merge, "feMergeNode", {
     in: "SourceGraphic"
   });
-
-  const clip = appendSVG(defs, "clipPath", {
-    id: "cmg-shield-clip"
-  });
-
-  return {
-    defs,
-    clip,
-    goldGradient,
-    redGradient,
-    cyanGradient
-  };
 }
 
 /**
- * 06 — SVG GROUP CONSTRUCTION
+ * 04 — LAYER CONSTRUCTION
  */
 
 function createGroups(svg) {
@@ -294,8 +213,7 @@ function createGroups(svg) {
     "echoes",
     "disturbances",
     "control-dock",
-    "oversight",
-    "labels"
+    "oversight"
   ];
 
   const groups = {};
@@ -310,11 +228,11 @@ function createGroups(svg) {
 }
 
 /**
- * 07 — BACKGROUND
+ * 05 — STATIC GEOMETRY
  */
 
 function renderBackground(group) {
-  group.replaceChildren();
+  clearElement(group);
 
   appendSVG(group, "rect", {
     x: 0,
@@ -332,17 +250,12 @@ function renderBackground(group) {
     rx: 22,
     fill: "none",
     stroke: "#252B2E",
-    "stroke-width": 1,
-    opacity: 0.75
+    "stroke-width": 1
   });
 }
 
-/**
- * 08 — PERIMETER ENVELOPE
- */
-
 function renderPerimeter(group) {
-  group.replaceChildren();
+  clearElement(group);
 
   const polygon = createShieldPolygon(
     NODE_LAYOUT,
@@ -371,55 +284,44 @@ function renderPerimeter(group) {
   });
 }
 
-/**
- * 09 — HONEYCOMB SUBSTRATE
- */
-
 function renderSubstrate(group) {
-  group.replaceChildren();
+  clearElement(group);
 
   for (const node of NODE_LAYOUT) {
-    const vertices = hexagonPoints(
-      node,
-      RENDERER_CONFIG.geometry.cellRadius
-    );
-
     appendSVG(group, "polygon", {
-      points: polygonString(vertices),
+      points: polygonString(
+        hexagonPoints(
+          node,
+          RENDERER_CONFIG.geometry.cellRadius
+        )
+      ),
       fill: RENDERER_CONFIG.palette.substrate,
       stroke: "#30393B",
       "stroke-width": 1.1,
-      opacity: 0.8,
       class: "cmg-substrate-cell"
     });
   }
 }
 
-/**
- * 10 — STRUCTURAL EDGES
- */
-
 function renderEdges(group) {
-  group.replaceChildren();
+  clearElement(group);
 
-  const nodeMap = new Map(
-    NODE_LAYOUT.map(node => [node.id, node])
-  );
+  const nodes = nodeMap();
 
   for (const [source, target] of EDGES) {
-    const a = toScreenCoordinates(
-      nodeMap.get(source)
-    );
+    const a = nodes.get(source);
+    const b = nodes.get(target);
 
-    const b = toScreenCoordinates(
-      nodeMap.get(target)
-    );
+    if (!a || !b) continue;
+
+    const start = toScreenCoordinates(a);
+    const end = toScreenCoordinates(b);
 
     appendSVG(group, "line", {
-      x1: a.x,
-      y1: a.y,
-      x2: b.x,
-      y2: b.y,
+      x1: start.x,
+      y1: start.y,
+      x2: end.x,
+      y2: end.y,
       stroke: "#526063",
       "stroke-width": 1.6,
       "stroke-opacity": 0.65,
@@ -430,87 +332,76 @@ function renderEdges(group) {
   }
 }
 
-/**
- * 11 — CELL CONSTRUCTION
- */
-
-function createCell(node) {
-  const group = createSVGElement("g", {
-    class: "cmg-cell",
-    "data-node": node.id
-  });
-
-  const vertices = hexagonPoints(
-    node,
-    RENDERER_CONFIG.geometry.cellRadius
-  );
-
-  appendSVG(group, "polygon", {
-    points: polygonString(vertices),
-    fill: "#131A1D",
-    stroke: "#657275",
-    "stroke-width": 1.8,
-    class: "cmg-cell-surface"
-  });
-
-  appendSVG(group, "polygon", {
-    points: polygonString(
-      hexagonPoints(node, 0.38)
-    ),
-    fill: "none",
-    stroke: "#394447",
-    "stroke-width": 0.8,
-    class: "cmg-cell-inlay"
-  });
-
-  const center = toScreenCoordinates(node);
-
-  appendSVG(group, "circle", {
-    cx: center.x,
-    cy: center.y,
-    r: 3,
-    fill: "#929B9B",
-    class: "cmg-cell-core"
-  });
-
-  return group;
-}
-
 function renderCells(group) {
-  group.replaceChildren();
+  clearElement(group);
 
   for (const node of NODE_LAYOUT) {
-    group.appendChild(createCell(node));
+    const cell = appendSVG(group, "g", {
+      class: "cmg-cell",
+      "data-node": node.id
+    });
+
+    appendSVG(cell, "polygon", {
+      points: polygonString(
+        hexagonPoints(node, 0.5)
+      ),
+      fill: "#131A1D",
+      stroke: "#657275",
+      "stroke-width": 1.8,
+      class: "cmg-cell-surface"
+    });
+
+    appendSVG(cell, "polygon", {
+      points: polygonString(
+        hexagonPoints(node, 0.38)
+      ),
+      fill: "none",
+      stroke: "#394447",
+      "stroke-width": 0.8,
+      class: "cmg-cell-inlay"
+    });
+
+    const center = toScreenCoordinates(node);
+
+    appendSVG(cell, "circle", {
+      cx: center.x,
+      cy: center.y,
+      r: 3,
+      fill: RENDERER_CONFIG.palette.grey,
+      class: "cmg-cell-core"
+    });
   }
 }
 
+function renderBase() {
+  const groups = rendererState.groups;
+
+  renderBackground(groups.background);
+  renderPerimeter(groups.perimeter);
+  renderSubstrate(groups.substrate);
+  renderEdges(groups.edges);
+  renderCells(groups.cells);
+}
+
 /**
- * 12 — TERMINAL ILLUMINATION
+ * 06 — TERMINAL ILLUMINATION
  */
 
 function renderTerminal(group, terminal) {
-  group.replaceChildren();
+  clearElement(group);
 
-  if (!terminal) return;
+  if (!terminal || !TERMINAL_MAP[terminal]) {
+    return;
+  }
 
-  const terminalNodes = {
-    A: ["N0", "N1"],
-    E: ["N1", "N2"],
-    I: ["N2", "N3"],
-    O: ["N3", "N4"],
-    U: ["N4", "N5"]
-  };
+  const nodes = nodeMap();
 
-  const nodes = terminalNodes[terminal] || [];
+  for (const nodeId of TERMINAL_MAP[terminal]) {
+    const node = nodes.get(nodeId);
 
-  const nodeMap = new Map(
-    NODE_LAYOUT.map(node => [node.id, node])
-  );
+    if (!node) continue;
 
-  for (const nodeId of nodes) {
-    const point = toScreenCoordinates(
-      nodeMap.get(nodeId)
-    );
+    const point = toScreenCoordinates(node);
 
     appendSVG(group, "circle", {
       cx: point.x,
@@ -532,18 +423,16 @@ function renderTerminal(group, terminal) {
 }
 
 /**
- * 13 — ACTIVE HONEYCOMB PROPAGATION
+ * 07 — PROPAGATION ECHOES
  */
 
-function renderActiveNodes(group, activeNodes) {
-  group.replaceChildren();
+function renderActiveNodes(group, activeNodes = []) {
+  clearElement(group);
 
-  const nodeMap = new Map(
-    NODE_LAYOUT.map(node => [node.id, node])
-  );
+  const nodes = nodeMap();
 
   for (const nodeId of activeNodes) {
-    const node = nodeMap.get(nodeId);
+    const node = nodes.get(nodeId);
 
     if (!node) continue;
 
@@ -557,7 +446,8 @@ function renderActiveNodes(group, activeNodes) {
       stroke: RENDERER_CONFIG.palette.cyan,
       "stroke-width": 2,
       "stroke-opacity": 0.7,
-      class: "cmg-active-echo"
+      class: "cmg-active-echo",
+      "data-node": nodeId
     });
 
     appendSVG(group, "circle", {
@@ -571,46 +461,57 @@ function renderActiveNodes(group, activeNodes) {
 }
 
 /**
- * 14 — NEXUS RIPPLE
+ * 08 — NEXUS RIPPLES
  */
 
-function renderRipples(group, ripples) {
-  group.replaceChildren();
+function renderRipples(group, ripples = []) {
+  clearElement(group);
+
+  const now = Date.now();
 
   for (const ripple of ripples) {
-    const center = toScreenCoordinates(
-      ripple.center
-    );
+    if (!ripple?.center) continue;
+
+    const duration = Number(ripple.duration);
+
+    if (!Number.isFinite(duration) || duration <= 0) {
+      continue;
+    }
 
     const age = Math.max(
       0,
-      Date.now() - ripple.createdAt
+      now - Number(ripple.createdAt || now)
     );
 
-    const progress = Math.min(
-      1,
-      age / ripple.duration
+    const progress = Math.min(1, age / duration);
+
+    if (progress >= 1) continue;
+
+    const point = toScreenCoordinates(ripple.center);
+
+    const intensity = Math.max(
+      0,
+      Math.min(1, Number(ripple.intensity) || 0)
     );
 
     const radius = 12 + progress * 105;
-
-    const opacity =
-      (1 - progress) * ripple.intensity;
+    const opacity = (1 - progress) * intensity;
 
     appendSVG(group, "circle", {
-      cx: center.x,
-      cy: center.y,
+      cx: point.x,
+      cy: point.y,
       r: radius,
       fill: "none",
       stroke: RENDERER_CONFIG.palette.cyan,
       "stroke-width": 1.4,
       "stroke-opacity": opacity,
-      class: "cmg-nexus-ripple"
+      class: "cmg-nexus-ripple",
+      "data-ripple": ripple.id
     });
 
     appendSVG(group, "circle", {
-      cx: center.x,
-      cy: center.y,
+      cx: point.x,
+      cy: point.y,
       r: radius * 0.68,
       fill: "none",
       stroke: RENDERER_CONFIG.palette.teal,
@@ -621,47 +522,49 @@ function renderRipples(group, ripples) {
 }
 
 /**
- * 15 — RED-FORK GEOMETRY
+ * 09 — DISTURBANCE MARKERS
  *
- * Fork appearance is a visual disturbance marker.
- * Magnitude is shown only when supplied by
- * a measurement-backed disturbance record.
+ * A visual marker does not establish a measured
+ * magnitude or a verified cause.
  */
 
 function renderFork(group, disturbance) {
-  const affected = disturbance.affectedNodes || [];
+  const nodes = nodeMap();
 
-  const nodeMap = new Map(
-    NODE_LAYOUT.map(node => [node.id, node])
-  );
-
-  const validNodes = affected
-    .map(id => nodeMap.get(id))
+  const affected = (
+    disturbance.affectedNodes || []
+  )
+    .map(id => nodes.get(id))
     .filter(Boolean);
 
-  const center = validNodes.length
+  const center = affected.length
     ? {
-        x: validNodes.reduce((sum, node) => sum + node.x, 0) /
-          validNodes.length,
+        x: affected.reduce(
+          (sum, node) => sum + node.x,
+          0
+        ) / affected.length,
 
-        y: validNodes.reduce((sum, node) => sum + node.y, 0) /
-          validNodes.length
+        y: affected.reduce(
+          (sum, node) => sum + node.y,
+          0
+        ) / affected.length
       }
     : { x: 0, y: 0 };
 
   const point = toScreenCoordinates(center);
 
-  const fork = createSVGElement("g", {
+  const fork = appendSVG(group, "g", {
     class: "cmg-disturbance-fork",
     "data-disturbance": disturbance.id,
     transform: `translate(${point.x} ${point.y})`
   });
 
-  const magnitude =
-    disturbance.measuredMagnitude;
+  const magnitude = disturbance.measuredMagnitude;
 
-  const measured = magnitude !== null &&
-    Number.isFinite(magnitude);
+  const measured =
+    magnitude !== null &&
+    Number.isFinite(magnitude) &&
+    Boolean(disturbance.measurementReference);
 
   const spread = measured
     ? Math.min(45, 16 + magnitude * 3)
@@ -699,80 +602,63 @@ function renderFork(group, disturbance) {
     fill: RENDERER_CONFIG.palette.ivory
   });
 
-  if (measured) {
-    const label = appendSVG(fork, "text", {
-      x: 0,
-      y: 57,
-      fill: RENDERER_CONFIG.palette.ivory,
-      "font-size": 11,
-      "text-anchor": "middle",
-      class: "cmg-measured-magnitude"
-    });
+  const label = appendSVG(fork, "text", {
+    x: 0,
+    y: 57,
+    fill: measured
+      ? RENDERER_CONFIG.palette.ivory
+      : RENDERER_CONFIG.palette.red,
+    "font-size": 10,
+    "text-anchor": "middle",
+    class: measured
+      ? "cmg-measured-magnitude"
+      : "cmg-unresolved-label"
+  });
 
-    label.textContent = `M: ${magnitude}`;
-  } else {
-    const label = appendSVG(fork, "text", {
-      x: 0,
-      y: 57,
-      fill: RENDERER_CONFIG.palette.red,
-      "font-size": 10,
-      "text-anchor": "middle"
-    });
-
-    label.textContent = "UNRESOLVED";
-  }
-
-  return fork;
+  label.textContent = measured
+    ? `M: ${magnitude}`
+    : "UNRESOLVED";
 }
 
-/**
- * 16 — DISTURBANCE RENDERING
- */
-
-function renderDisturbances(group, disturbances) {
-  group.replaceChildren();
+function renderDisturbances(group, disturbances = []) {
+  clearElement(group);
 
   for (const disturbance of disturbances) {
-    if (disturbance.status === "resolved") {
+    if (!disturbance || disturbance.status === "resolved") {
       continue;
     }
 
-    group.appendChild(
-      renderFork(group, disturbance)
-    );
+    renderFork(group, disturbance);
   }
 }
 
 /**
- * 17 — CONTROL DOCK
- *
- * The dock uses the actual propagated nodes.
- * It does not introduce unrelated abstract geometry.
+ * 10 — CONTROL DOCK
  */
 
-function renderControlDock(group, dockNodes) {
-  group.replaceChildren();
+function renderControlDock(group, dockNodes = []) {
+  clearElement(group);
 
-  if (!dockNodes.length) return;
+  const nodes = nodeMap();
 
-  const nodeMap = new Map(
-    NODE_LAYOUT.map(node => [node.id, node])
-  );
-
-  const validNodes = dockNodes
-    .map(id => nodeMap.get(id))
+  const validNodes = [
+    ...new Set(dockNodes)
+  ]
+    .map(id => nodes.get(id))
     .filter(Boolean);
 
+  if (!validNodes.length) return;
+
   const bounds = {
-    minX: Math.min(...validNodes.map(n => n.x)),
-    maxX: Math.max(...validNodes.map(n => n.x)),
-    minY: Math.min(...validNodes.map(n => n.y)),
-    maxY: Math.max(...validNodes.map(n => n.y))
+    minX: Math.min(...validNodes.map(node => node.x)),
+    maxX: Math.max(...validNodes.map(node => node.x)),
+    minY: Math.min(...validNodes.map(node => node.y)),
+    maxY: Math.max(...validNodes.map(node => node.y))
   };
 
   const padding = 0.18;
 
-  const dockPolygon = [
+  const polygon = [
     { x: bounds.minX - padding, y: bounds.minY - padding },
     { x: bounds.maxX + padding, y: bounds.minY - padding },
     { x: bounds.maxX + padding, y: bounds.maxY + padding },
@@ -780,7 +666,7 @@ function renderControlDock(group, dockNodes) {
   ];
 
   appendSVG(group, "polygon", {
-    points: polygonString(dockPolygon),
+    points: polygonString(polygon),
     fill: "#101719",
     "fill-opacity": 0.12,
     stroke: RENDERER_CONFIG.palette.ivory,
@@ -789,11 +675,7 @@ function renderControlDock(group, dockNodes) {
     class: "cmg-control-dock-envelope"
   });
 
-  for (const nodeId of dockNodes) {
-    const node = nodeMap.get(nodeId);
-
-    if (!node) continue;
-
+  for (const node of validNodes) {
     appendSVG(group, "polygon", {
       points: polygonString(
         hexagonPoints(node, 0.46)
@@ -802,19 +684,24 @@ function renderControlDock(group, dockNodes) {
       stroke: RENDERER_CONFIG.palette.gold,
       "stroke-width": 1.3,
       "stroke-opacity": 0.65,
-      class: "cmg-dock-cell"
+      class: "cmg-dock-cell",
+      "data-node": node.id
     });
   }
 }
 
 /**
- * 18 — OVERSIGHT SURFACE
+ * 11 — OVERSIGHT SURFACE
  */
 
 function renderOversight(group, snapshot) {
-  group.replaceChildren();
+  clearElement(group);
 
-  const status = snapshot.visualState || "idle";
+  const status = String(
+    snapshot.visualState || "idle"
+  ).toUpperCase();
+
+  const terminal = snapshot.activeTerminal || "NONE";
 
   const label = appendSVG(group, "text", {
     x: 500,
@@ -826,10 +713,7 @@ function renderOversight(group, snapshot) {
     class: "cmg-oversight-label"
   });
 
-  label.textContent =
-    `CRIO / ${String(status).toUpperCase()}`;
-
-  const terminal = snapshot.activeTerminal || "NONE";
+  label.textContent = `CRIO / ${status}`;
 
   const terminalLabel = appendSVG(group, "text", {
     x: 500,
@@ -839,12 +723,137 @@ function renderOversight(group, snapshot) {
     "text-anchor": "middle"
   });
 
-  terminalLabel.textContent =
-    `TERMINAL ${terminal}`;
+  terminalLabel.textContent = `TERMINAL ${terminal}`;
 }
 
 /**
- * 19 — ACCESSIBILITY
+ * 12 — SNAPSHOT NORMALIZATION
+ */
+
+function normalizeSnapshot(snapshot) {
+  if (!snapshot || typeof snapshot !== "object") {
+    throw new TypeError(
+      "CRIO snapshot must be an object."
+    );
+  }
+
+  return {
+    ...snapshot,
+
+    propagation: {
+      activeNodes: Array.isArray(
+        snapshot.propagation?.activeNodes
+      )
+        ? snapshot.propagation.activeNodes
+        : []
+    },
+
+    controlDock: {
+      nodes: Array.isArray(snapshot.controlDock?.nodes)
+        ? snapshot.controlDock.nodes
+        : []
+    },
+
+    disturbances: Array.isArray(snapshot.disturbances)
+      ? snapshot.disturbances
+      : [],
+
+    ripples: Array.isArray(snapshot.ripples)
+      ? snapshot.ripples
+      : []
+  };
+}
+
+/**
+ * 13 — COMPLETE SNAPSHOT RENDER
+ */
+
+export function renderSnapshot(snapshot) {
+  if (!rendererState.mounted) {
+    throw new Error(
+      "Renderer must be mounted before rendering."
+    );
+  }
+
+  const normalized = normalizeSnapshot(snapshot);
+
+  rendererState.lastSnapshot = normalized;
+
+  const groups = rendererState.groups;
+
+  renderTerminal(
+    groups.terminal,
+    normalized.activeTerminal
+  );
+
+  renderActiveNodes(
+    groups.echoes,
+    normalized.propagation.activeNodes
+  );
+
+  renderRipples(
+    groups.ripples,
+    normalized.ripples
+  );
+
+  renderDisturbances(
+    groups.disturbances,
+    normalized.disturbances
+  );
+
+  renderControlDock(
+    groups["control-dock"],
+    normalized.controlDock.nodes
+  );
+
+  renderOversight(
+    groups.oversight,
+    normalized
+  );
+
+  const transition = normalized.visualState || "idle";
+
+  rendererState.svg.setAttribute(
+    "data-transition",
+    transition
+  );
+
+  rendererState.svg.setAttribute(
+    "data-visual-state",
+    transition
+  );
+
+  return normalized;
+}
+
+/**
+ * 14 — EVENT SYNCHRONIZATION
+ *
+ * The event is a notification. The CRIO snapshot
+ * remains the authoritative rendering input.
+ */
+
+function handleCRIOEvent(event) {
+  if (!rendererState.mounted) return;
+
+  if (!event || typeof event.type !== "string") {
+    return;
+  }
+
+  try {
+    const snapshot = rendererState.crio.snapshot();
+
+    renderSnapshot(snapshot);
+  } catch (error) {
+    console.error(
+      "CMG renderer synchronization failed:",
+      error
+    );
+  }
+}
+
+/**
+ * 15 — ACCESSIBILITY
  */
 
 function configureAccessibility(svg) {
@@ -861,196 +870,11 @@ function configureAccessibility(svg) {
     "CMG Continuous Radiant Integrity Oversight";
 
   appendSVG(svg, "desc").textContent =
-    "An interactive honeycomb geometry visualization showing terminal utilization, structural propagation, and unresolved disturbances.";
+    "A geometric honeycomb visualization showing terminal activation, propagation, control dock assembly, and unresolved disturbances.";
 }
 
 /**
- * 20 — BASE RENDER
- */
-
-function renderBase() {
-  const groups = rendererState.groups;
-
-  renderBackground(groups.background);
-
-  renderPerimeter(groups.perimeter);
-
-  renderSubstrate(groups.substrate);
-
-  renderEdges(groups.edges);
-
-  renderCells(groups.cells);
-}
-
-/**
- * 21 — COMPLETE SNAPSHOT RENDER
- */
-
-export function renderSnapshot(snapshot) {
-  if (!rendererState.mounted) {
-    throw new Error(
-      "Renderer must be mounted before rendering."
-    );
-  }
-
-  rendererState.lastSnapshot = snapshot;
-
-  const groups = rendererState.groups;
-
-  renderTerminal(
-    groups.terminal,
-    snapshot.activeTerminal
-  );
-
-  renderActiveNodes(
-    groups.echoes,
-    snapshot.propagation?.activeNodes || []
-  );
-
-  renderRipples(
-    groups.ripples,
-    snapshot.ripples || []
-  );
-
-  renderDisturbances(
-    groups.disturbances,
-    snapshot.disturbances || []
-  );
-
-  renderControlDock(
-    groups["control-dock"],
-    snapshot.controlDock?.nodes || []
-  );
-
-  renderOversight(
-    groups.oversight,
-    snapshot
-  );
-
-  rendererState.activeTerminal =
-    snapshot.activeTerminal;
-
-  rendererState.activeNodes = new Set(
-    snapshot.propagation?.activeNodes || []
-  );
-
-  return snapshot;
-}
-
-/**
- * 22 — CRIO EVENT HANDLER
- */
-
-function handleCRIOEvent(event) {
-  const groups = rendererState.groups;
-
-  switch (event.type) {
-    case "TERMINAL_ACTIVATED":
-      rendererState.activeTerminal =
-        event.payload.operation.terminal;
-
-      renderTerminal(
-        groups.terminal,
-        rendererState.activeTerminal
-      );
-
-      break;
-
-    case "HONEYCOMB_NODE_ACTIVATED": {
-      rendererState.activeNodes.add(
-        event.payload.nodeId
-      );
-
-      renderActiveNodes(
-        groups.echoes,
-        rendererState.activeNodes
-      );
-
-      break;
-    }
-
-    case "NEXUS_RIPPLE_CREATED":
-      renderRipples(
-        groups.ripples,
-        [...rendererState.ripples.values()]
-      );
-
-      break;
-
-    case "DISTURBANCE_REGISTERED":
-      rendererState.disturbances.set(
-        event.payload.disturbance.id,
-        event.payload.disturbance
-      );
-
-      renderDisturbances(
-        groups.disturbances,
-        [...rendererState.disturbances.values()]
-      );
-
-      break;
-
-    case "DISTURBANCE_RESOLVED":
-      rendererState.disturbances.set(
-        event.payload.disturbance.id,
-        event.payload.disturbance
-      );
-
-      renderDisturbances(
-        groups.disturbances,
-        [...rendererState.disturbances.values()]
-      );
-
-      break;
-
-    case "CONTROL_DOCK_ASSEMBLED":
-      renderControlDock(
-        groups["control-dock"],
-        event.payload.nodes
-      );
-
-      break;
-
-    case "CRIO_RESET":
-      rendererState.activeNodes.clear();
-      rendererState.disturbances.clear();
-      rendererState.ripples.clear();
-
-      renderSnapshot({
-        visualState: "idle",
-        activeTerminal: null,
-        propagation: {
-          activeNodes: []
-        },
-        controlDock: {
-          nodes: []
-        },
-        disturbances: [],
-        ripples: []
-      });
-
-      break;
-
-    default:
-      break;
-  }
-
-  if (rendererState.lastSnapshot) {
-    renderOversight(
-      groups.oversight,
-      {
-        ...rendererState.lastSnapshot,
-        visualState: event.visualState,
-        activeTerminal: event.activeTerminal
-      }
-    );
-  }
-}
-
-/**
- * 23 — MOUNT RENDERER
- *
- * Requires a valid DOM container and CRIO instance.
+ * 16 — MOUNT
  */
 
 export function mountRenderer({
@@ -1060,4 +884,163 @@ export function mountRenderer({
 } = {}) {
   if (!container || typeof container.appendChild !== "function") {
     throw new TypeError(
-      "A valid DOM contai
+      "A valid renderer container is required."
+    );
+  }
+
+  if (
+    !crio ||
+    typeof crio.subscribe !== "function" ||
+    typeof crio.snapshot !== "function"
+  ) {
+    throw new TypeError(
+      "CRIO must expose subscribe() and snapshot()."
+    );
+  }
+
+  if (rendererState.mounted) {
+    unmountRenderer();
+  }
+
+  const svg = createSVGElement("svg", {
+    xmlns: SVG_NS,
+    viewBox: "0 0 1000 800",
+    preserveAspectRatio: "xMidYMid meet",
+    class: className,
+    "data-renderer": RENDERER_ID
+  });
+
+  createDefinitions(svg);
+
+  const groups = createGroups(svg);
+
+  configureAccessibility(svg);
+
+  rendererState.container = container;
+  rendererState.svg = svg;
+  rendererState.groups = groups;
+  rendererState.crio = crio;
+
+  container.appendChild(svg);
+
+  rendererState.mounted = true;
+
+  renderBase();
+
+  const initialSnapshot = crio.snapshot();
+
+  renderSnapshot(initialSnapshot);
+
+  const unsubscribe = crio.subscribe(handleCRIOEvent);
+
+  rendererState.unsubscribe =
+    typeof unsubscribe === "function"
+      ? unsubscribe
+      : null;
+
+  return {
+    mounted: true,
+    renderer: RENDERER_ID,
+    version: RENDERER_VERSION,
+    snapshotRendered: true
+  };
+}
+
+/**
+ * 17 — UNMOUNT
+ */
+
+export function unmountRenderer() {
+  if (rendererState.unsubscribe) {
+    rendererState.unsubscribe();
+  }
+
+  rendererState.unsubscribe = null;
+
+  if (rendererState.svg?.parentNode) {
+    rendererState.svg.parentNode.removeChild(
+      rendererState.svg
+    );
+  }
+
+  rendererState.mounted = false;
+  rendererState.container = null;
+  rendererState.svg = null;
+  rendererState.groups = {};
+  rendererState.crio = null;
+  rendererState.lastSnapshot = null;
+
+  return {
+    mounted: false,
+    renderer: RENDERER_ID
+  };
+}
+
+/**
+ * 18 — VALIDATION
+ */
+
+export function validateRenderer() {
+  const errors = [];
+  const warnings = [];
+
+  if (!rendererState.mounted) {
+    errors.push("Renderer is not mounted.");
+  }
+
+  if (!rendererState.container) {
+    errors.push("Renderer container is unavailable.");
+  }
+
+  if (!rendererState.svg) {
+    errors.push("SVG root is unavailable.");
+  }
+
+  if (!rendererState.crio) {
+    errors.push("CRIO instance is unavailable.");
+  }
+
+  if (
+    rendererState.mounted &&
+    rendererState.svg &&
+    !rendererState.svg.isConnected
+  ) {
+    warnings.push(
+      "Renderer SVG is not connected to the document."
+    );
+  }
+
+  if (
+    rendererState.mounted &&
+    !rendererState.unsubscribe
+  ) {
+    warnings.push(
+      "CRIO subscription disposer was not returned."
+    );
+  }
+
+  return {
+    valid: errors.length === 0,
+    renderer: RENDERER_ID,
+    version: RENDERER_VERSION,
+    mounted: rendererState.mounted,
+    errors,
+    warnings
+  };
+}
+
+/**
+ * 19 — PUBLIC RENDERER API
+ */
+
+export const CMGRenderer = Object.freeze({
+  id: RENDERER_ID,
+  version: RENDERER_VERSION,
+  mount: mountRenderer,
+  unmount: unmountRenderer,
+  render: renderSnapshot,
+  validate: validateRenderer,
+  coordinates: toScreenCoordinates
+});
+
+export default CMGRenderer;
