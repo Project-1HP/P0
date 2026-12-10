@@ -1,0 +1,1009 @@
+
+/*
+ * COMMUNITY MODERNIZATION GRID
+ * CRIO — Continuous Radiant Integrity Oversight
+ *
+ * Visual Rendering System
+ * Version: 0.5.0
+ *
+ * Palette:
+ * Obsidian  #090B0D
+ * Substrate #101417
+ * Ivory     #E7E3D8
+ * Gold      #A88A4C
+ * Red       #B94A43
+ * Green     #7FA58A
+ * Grey      #929B9B
+ *
+ * Visual states are not diagnostic conclusions.
+ */
+
+/* =========================================================
+   00 — ROOT DESIGN TOKENS
+   ========================================================= */
+
+:root {
+  --cmg-obsidian: #090b0d;
+  --cmg-substrate: #101417;
+  --cmg-substrate-raised: #151c1f;
+
+  --cmg-ivory: #e7e3d8;
+  --cmg-gold: #a88a4c;
+  --cmg-gold-light: #e5ca83;
+
+  --cmg-red: #b94a43;
+  --cmg-red-light: #e37b6f;
+
+  --cmg-green: #7fa58a;
+  --cmg-cyan: #63bfc2;
+  --cmg-teal: #398f91;
+  --cmg-blue: #557ea6;
+
+  --cmg-grey: #929b9b;
+  --cmg-line: #30393b;
+  --cmg-line-soft: #252b2e;
+
+  --cmg-glass:
+    rgba(16, 20, 23, 0.72);
+
+  --cmg-glass-border:
+    rgba(231, 227, 216, 0.12);
+
+  --cmg-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.42);
+
+  --cmg-transition-fast: 180ms;
+  --cmg-transition-standard: 420ms;
+  --cmg-transition-slow: 700ms;
+
+  --cmg-ease:
+    cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --cmg-ease-geometric:
+    cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* =========================================================
+   01 — GLOBAL FOUNDATION
+   ========================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+.cmg-crio-shell {
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  min-width: 0;
+
+  overflow: hidden;
+
+  color: var(--cmg-ivory);
+  background: var(--cmg-obsidian);
+
+  border: 1px solid var(--cmg-line-soft);
+  border-radius: 18px;
+
+  box-shadow: var(--cmg-shadow);
+}
+
+.cmg-crio-shell *,
+.cmg-crio-shell *::before,
+.cmg-crio-shell *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   02 — RENDERER CONTAINER
+   ========================================================= */
+
+.cmg-crio-renderer-container {
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  width: 100%;
+  min-height: 360px;
+
+  padding: clamp(12px, 2vw, 28px);
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(42, 56, 58, 0.24),
+      transparent 68%
+    ),
+    var(--cmg-obsidian);
+}
+
+/* =========================================================
+   03 — SVG ROOT
+   ========================================================= */
+
+.cmg-crio-renderer {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  max-width: 1100px;
+
+  overflow: visible;
+
+  background: transparent;
+
+  touch-action: pan-y;
+}
+
+.cmg-crio-renderer:focus-visible {
+  outline: 2px solid var(--cmg-cyan);
+  outline-offset: 5px;
+}
+
+/* =========================================================
+   04 — BACKGROUND
+   ========================================================= */
+
+.cmg-crio-renderer [data-layer="background"] rect:first-child {
+  fill: var(--cmg-obsidian);
+}
+
+.cmg-crio-renderer [data-layer="background"] rect:last-child {
+  stroke: var(--cmg-line-soft);
+  opacity: 0.75;
+}
+
+/* =========================================================
+   05 — PERIMETER ENVELOPE
+   ========================================================= */
+
+.cmg-perimeter-envelope {
+  fill: var(--cmg-substrate);
+
+  stroke: rgba(146, 155, 155, 0.52);
+  stroke-width: 1.3;
+
+  transition:
+    stroke var(--cmg-transition-standard) ease,
+    fill var(--cmg-transition-standard) ease,
+    stroke-opacity var(--cmg-transition-standard) ease;
+}
+
+.cmg-perimeter-inlay {
+  fill: none;
+
+  stroke: var(--cmg-gold);
+  stroke-width: 0.7;
+
+  opacity: 0.2;
+
+  transition:
+    opacity var(--cmg-transition-standard) ease;
+}
+
+.cmg-crio-renderer:hover .cmg-perimeter-inlay {
+  opacity: 0.34;
+}
+
+/* =========================================================
+   06 — SUBSTRATE
+   ========================================================= */
+
+.cmg-substrate-cell {
+  fill: var(--cmg-substrate);
+
+  stroke: #30393b;
+  stroke-width: 1.1;
+
+  opacity: 0.82;
+
+  transition:
+    fill var(--cmg-transition-standard) var(--cmg-ease),
+    stroke var(--cmg-transition-standard) var(--cmg-ease),
+    opacity var(--cmg-transition-standard) ease;
+}
+
+/* =========================================================
+   07 — STRUCTURAL EDGES
+   ========================================================= */
+
+.cmg-structural-edge {
+  stroke: #526063;
+  stroke-width: 1.6;
+
+  stroke-opacity: 0.65;
+
+  transition:
+    stroke var(--cmg-transition-standard) ease,
+    stroke-opacity var(--cmg-transition-standard) ease,
+    stroke-width var(--cmg-transition-standard) ease;
+}
+
+.cmg-crio-renderer:hover .cmg-structural-edge {
+  stroke-opacity: 0.82;
+}
+
+/* =========================================================
+   08 — HONEYCOMB CELLS
+   ========================================================= */
+
+.cmg-cell {
+  transform-box: fill-box;
+  transform-origin: center;
+
+  transition:
+    opacity var(--cmg-transition-standard) var(--cmg-ease),
+    transform var(--cmg-transition-standard) var(--cmg-ease);
+}
+
+.cmg-cell-surface {
+  fill: #131a1d;
+
+  stroke: #657275;
+  stroke-width: 1.8;
+
+  stroke-opacity: 0.84;
+
+  transition:
+    fill var(--cmg-transition-standard) var(--cmg-ease),
+    stroke var(--cmg-transition-standard) var(--cmg-ease),
+    stroke-width var(--cmg-transition-standard) var(--cmg-ease),
+    filter var(--cmg-transition-standard) ease;
+}
+
+.cmg-cell-inlay {
+  fill: none;
+
+  stroke: #394447;
+  stroke-width: 0.8;
+
+  opacity: 0.76;
+
+  transition:
+    stroke var(--cmg-transition-standard) ease,
+    opacity var(--cmg-transition-standard) ease;
+}
+
+.cmg-cell-core {
+  fill: var(--cmg-grey);
+
+  opacity: 0.75;
+
+  transition:
+    fill var(--cmg-transition-standard) ease,
+    opacity var(--cmg-transition-standard) ease;
+}
+
+/* =========================================================
+   09 — ACTIVE CELL CORRESPONDENCE
+   ========================================================= */
+
+.cmg-active-echo {
+  fill: rgba(99, 191, 194, 0.025);
+
+  stroke: var(--cmg-cyan);
+  stroke-width: 2;
+
+  stroke-opacity: 0.7;
+
+  transition:
+    stroke-opacity var(--cmg-transition-standard) ease,
+    stroke-width var(--cmg-transition-standard) ease;
+}
+
+.cmg-propagation-glow {
+  fill: var(--cmg-cyan);
+
+  opacity: 0.18;
+
+  filter: url("#cmg-soft-glow");
+
+  transition:
+    opacity var(--cmg-transition-standard) ease;
+}
+
+/* =========================================================
+   10 — TERMINAL ILLUMINATION
+   ========================================================= */
+
+.cmg-terminal-aura {
+  fill: url("#cmg-gold-gradient");
+
+  opacity: 0.58;
+
+  pointer-events: none;
+
+  animation:
+    cmg-terminal-breathe 2.8s ease-in-out infinite;
+}
+
+.cmg-terminal-core {
+  fill: var(--cmg-gold-light);
+
+  filter: url("#cmg-soft-glow");
+
+  opacity: 0.92;
+
+  pointer-events: none;
+
+  animation:
+    cmg-terminal-core-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes cmg-terminal-breathe {
+  0% {
+    opacity: 0.38;
+  }
+
+  50% {
+    opacity: 0.72;
+  }
+
+  100% {
+    opacity: 0.38;
+  }
+}
+
+@keyframes cmg-terminal-core-pulse {
+  0% {
+    opacity: 0.72;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.72;
+  }
+}
+
+/* =========================================================
+   11 — HONEYCOMB ECHOES
+   ========================================================= */
+
+.cmg-active-echo {
+  animation:
+    cmg-echo-variation 2.4s ease-in-out infinite;
+}
+
+.cmg-propagation-glow {
+  animation:
+    cmg-echo-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes cmg-echo-variation {
+  0% {
+    stroke-opacity: 0.28;
+  }
+
+  50% {
+    stroke-opacity: 0.78;
+  }
+
+  100% {
+    stroke-opacity: 0.28;
+  }
+}
+
+@keyframes cmg-echo-glow {
+  0% {
+    opacity: 0.08;
+  }
+
+  50% {
+    opacity: 0.32;
+  }
+
+  100% {
+    opacity: 0.08;
+  }
+}
+
+/* =========================================================
+   12 — NEXUS RIPPLE
+   ========================================================= */
+
+.cmg-nexus-ripple {
+  fill: none;
+
+  stroke: var(--cmg-cyan);
+  stroke-width: 1.4;
+
+  pointer-events: none;
+
+  transform-box: fill-box;
+  transform-origin: center;
+
+  animation:
+    cmg-nexus-expansion 900ms var(--cmg-ease) forwards;
+}
+
+@keyframes cmg-nexus-expansion {
+  0% {
+    opacity: 0.72;
+    stroke-width: 1.8;
+  }
+
+  100% {
+    opacity: 0;
+    stroke-width: 0.6;
+  }
+}
+
+/* =========================================================
+   13 — RED-FORK DISTURBANCE
+   ========================================================= */
+
+.cmg-disturbance-fork {
+  pointer-events: none;
+
+  opacity: 1;
+
+  animation:
+    cmg-disturbance-appearance 360ms var(--cmg-ease) both;
+}
+
+.cmg-red-fork {
+  fill: none;
+
+  stroke: var(--cmg-red);
+  stroke-width: 3;
+
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  filter: url("#cmg-soft-glow");
+
+  stroke-dasharray: 120;
+  stroke-dashoffset: 0;
+
+  animation:
+    cmg-fork-illumination 650ms ease-out both;
+}
+
+.cmg-disturbance-aura {
+  fill: url("#cmg-red-gradient");
+
+  opacity: 0.72;
+
+  animation:
+    cmg-disturbance-aura 2.2s ease-in-out infinite;
+}
+
+.cmg-measured-magnitude {
+  fill: var(--cmg-ivory);
+
+  font-family: system-ui, sans-serif;
+  font-weight: 600;
+}
+
+.cmg-disturbance-fork text:not(.cmg-measured-magnitude) {
+  fill: var(--cmg-red-light);
+
+  font-family: system-ui, sans-serif;
+  font-weight: 600;
+
+  letter-spacing: 1px;
+}
+
+@keyframes cmg-disturbance-appearance {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cmg-fork-illumination {
+  from {
+    stroke-dashoffset: 120;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cmg-disturbance-aura {
+  0% {
+    opacity: 0.34;
+  }
+
+  50% {
+    opacity: 0.76;
+  }
+
+  100% {
+    opacity: 0.34;
+  }
+}
+
+/* =========================================================
+   14 — CONTROL DOCK
+   ========================================================= */
+
+.cmg-control-dock-envelope {
+  fill: rgba(16, 23, 25, 0.12);
+
+  stroke: var(--cmg-ivory);
+  stroke-width: 1;
+
+  stroke-opacity: 0.45;
+
+  stroke-dasharray: 5 3;
+
+  transform-box: fill-box;
+  transform-origin: center;
+
+  animation:
+    cmg-dock-appearance 600ms var(--cmg-ease-geometric) both;
+}
+
+.cmg-dock-cell {
+  fill: rgba(168, 138, 76, 0.035);
+
+  stroke: var(--cmg-gold);
+  stroke-width: 1.3;
+
+  stroke-opacity: 0.65;
+
+  transition:
+    fill var(--cmg-transition-standard) ease,
+    stroke-opacity var(--cmg-transition-standard) ease;
+}
+
+@keyframes cmg-dock-appearance {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* =========================================================
+   15 — OVERSIGHT SURFACE
+   ========================================================= */
+
+.cmg-oversight-label {
+  fill: var(--cmg-ivory);
+
+  font-family:
+    Inter,
+    system-ui,
+    sans-serif;
+
+  font-size: 13px;
+
+  font-weight: 500;
+
+  letter-spacing: 2px;
+
+  opacity: 0.82;
+}
+
+.cmg-crio-renderer [data-layer="oversight"] text:not(.cmg-oversight-label) {
+  fill: var(--cmg-grey);
+
+  font-family:
+    Inter,
+    system-ui,
+    sans-serif;
+
+  font-size: 10px;
+
+  letter-spacing: 1px;
+}
+
+/* =========================================================
+   16 — DIAGNOSTIC DISPLAY
+   ========================================================= */
+
+/*
+ * Diagnostic output must be rendered in a separate
+ * DOM component, never inferred from SVG illumination.
+ */
+
+.cmg-diagnostic-panel {
+  position: relative;
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(130px, 1fr));
+
+  gap: 12px;
+
+  width: 100%;
+
+  padding: 16px;
+
+  color: var(--cmg-ivory);
+
+  background: var(--cmg-glass);
+
+  border: 1px solid var(--cmg-glass-border);
+
+  border-radius: 12px;
+
+  backdrop-filter: blur(12px);
+}
+
+.cmg-diagnostic-field {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 5px;
+
+  min-width: 0;
+}
+
+.cmg-diagnostic-label {
+  color: var(--cmg-grey);
+
+  font-size: 0.68rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.12em;
+
+  text-transform: uppercase;
+}
+
+.cmg-diagnostic-value {
+  color: var(--cmg-ivory);
+
+  font-size: 0.92rem;
+
+  font-weight: 500;
+
+  overflow-wrap: anywhere;
+}
+
+.cmg-diagnostic-value[data-status="qualified"] {
+  color: var(--cmg-green);
+}
+
+.cmg-diagnostic-value[data-status="degraded"] {
+  color: var(--cmg-gold-light);
+}
+
+.cmg-diagnostic-value[data-status="failed"] {
+  color: var(--cmg-red-light);
+}
+
+.cmg-diagnostic-value[data-status="not-evaluated"] {
+  color: var(--cmg-grey);
+}
+
+/* =========================================================
+   17 — VISUAL STATUS INDICATORS
+   ========================================================= */
+
+.cmg-visual-status {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  min-height: 28px;
+
+  color: var(--cmg-grey);
+
+  font-size: 0.75rem;
+
+  letter-spacing: 0.08em;
+
+  text-transform: uppercase;
+}
+
+.cmg-visual-status::before {
+  content: "";
+
+  display: inline-block;
+
+  width: 7px;
+  height: 7px;
+
+  flex: 0 0 7px;
+
+  border-radius: 50%;
+
+  background: var(--cmg-grey);
+}
+
+.cmg-visual-status[data-state="active"]::before {
+  background: var(--cmg-green);
+
+  box-shadow:
+    0 0 8px rgba(127, 165, 138, 0.48);
+}
+
+.cmg-visual-status[data-state="propagating"]::before {
+  background: var(--cmg-cyan);
+
+  box-shadow:
+    0 0 8px rgba(99, 191, 194, 0.5);
+}
+
+.cmg-visual-status[data-state="disturbed"]::before {
+  background: var(--cmg-red);
+
+  box-shadow:
+    0 0 8px rgba(185, 74, 67, 0.5);
+}
+
+.cmg-visual-status[data-state="idle"]::before {
+  background: var(--cmg-grey);
+}
+
+/* =========================================================
+   18 — CONTROL INTERFACE
+   ========================================================= */
+
+.cmg-control-surface {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 14px;
+
+  background: rgba(16, 20, 23, 0.88);
+
+  border: 1px solid var(--cmg-line-soft);
+
+  border-radius: 12px;
+}
+
+.cmg-control-button {
+  appearance: none;
+
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 40px;
+
+  padding: 9px 16px;
+
+  color: var(--cmg-ivory);
+
+  font: inherit;
+
+  font-size: 0.82rem;
+
+  background: var(--cmg-substrate-raised);
+
+  border: 1px solid var(--cmg-line);
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  transition:
+    color var(--cmg-transition-fast) ease,
+    background var(--cmg-transition-fast) ease,
+    border-color var(--cmg-transition-fast) ease,
+    transform var(--cmg-transition-fast) ease;
+}
+
+.cmg-control-button:hover {
+  background: #1c2629;
+
+  border-color: var(--cmg-grey);
+}
+
+.cmg-control-button:active {
+  transform: translateY(1px);
+}
+
+.cmg-control-button:focus-visible {
+  outline: 2px solid var(--cmg-cyan);
+
+  outline-offset: 3px;
+}
+
+.cmg-control-button[data-action="activate"] {
+  border-color: rgba(168, 138, 76, 0.55);
+}
+
+.cmg-control-button[data-action="activate"]:hover {
+  border-color: var(--cmg-gold);
+
+  color: var(--cmg-gold-light);
+}
+
+.cmg-control-button[data-action="stop"]:hover {
+  border-color: var(--cmg-red);
+
+  color: var(--cmg-red-light);
+}
+
+/* =========================================================
+   19 — STRUCTURAL TRANSITION STATES
+   ========================================================= */
+
+.cmg-crio-renderer[data-transition="assembling"]
+.cmg-cell {
+  animation:
+    cmg-cell-assembly 600ms var(--cmg-ease-geometric) both;
+}
+
+.cmg-crio-renderer[data-transition="propagating"]
+.cmg-structural-edge {
+  stroke: var(--cmg-cyan);
+
+  stroke-opacity: 0.85;
+}
+
+.cmg-crio-renderer[data-transition="suspended"]
+.cmg-cell-surface {
+  stroke: var(--cmg-grey);
+
+  stroke-opacity: 0.42;
+}
+
+@keyframes cmg-cell-assembly {
+  from {
+    opacity: 0.25;
+
+    transform: scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: scale(1);
+  }
+}
+
+/* =========================================================
+   20 — RESPONSIVE PRESENTATION
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .cmg-crio-renderer-container {
+    min-height: 320px;
+
+    padding: 12px;
+  }
+
+  .cmg-crio-renderer {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .cmg-crio-shell {
+    border-radius: 12px;
+  }
+
+  .cmg-crio-renderer-container {
+    min-height: 250px;
+
+    padding: 5px;
+  }
+
+  .cmg-diagnostic-panel {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+
+    padding: 12px;
+  }
+
+  .cmg-control-surface {
+    gap: 8px;
+
+    padding: 10px;
+  }
+
+  .cmg-control-button {
+    flex: 1 1 auto;
+
+    min-width: 100px;
+  }
+
+  .cmg-oversight-label {
+    font-size: 11px;
+  }
+}
+
+/* =========================================================
+   21 — REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .cmg-crio-shell *,
+  .cmg-crio-shell *::before,
+  .cmg-crio-shell *::after {
+    animation-duration: 0.01ms !important;
+
+    animation-iteration-count: 1 !important;
+
+    scroll-behavior: auto !important;
+
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   22 — HIGH CONTRAST
+   ========================================================= */
+
+@media (prefers-contrast: more) {
+  .cmg-cell-surface {
+    stroke: var(--cmg-ivory);
+
+    stroke-opacity: 1;
+  }
+
+  .cmg-structural-edge {
+    stroke: var(--cmg-ivory);
+
+    stroke-opacity: 0.9;
+  }
+
+  .cmg-perimeter-envelope {
+    stroke: var(--cmg-ivory);
+
+    stroke-opacity: 0.9;
+  }
+
+  .cmg-diagnostic-label {
+    color: var(--cmg-ivory);
+  }
+}
+
+/* =========================================================
+   23 — PRINT PRESENTATION
+   ========================================================= */
+
+@media print {
+  .cmg-crio-shell {
+    color: #111;
+
+    background: #fff;
+
+    box-shadow: none;
+
+    border: 1px solid #777;
+  }
+
+  .cmg-crio-renderer-container {
+    background: #fff;
+  }
+
+  .cmg-control-surface {
+    display: none;
+  }
+
+  .cmg-diagnostic-panel {
+    color: #111;
+
+    background: #fff;
+
+    border: 1px solid #777;
+
+    backdrop-filter: none;
+  }
+}
