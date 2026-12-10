@@ -959,4 +959,4 @@ export function validateGeometryIntegrity() {
 
     errors
   };
-}
+  }
